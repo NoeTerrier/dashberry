@@ -230,7 +230,7 @@ pub struct NginxLogLine {
 
 impl Display for NginxLogLine {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        Ok(f.write_fmt(format_args!("{self:?}"))?)
+        f.write_fmt(format_args!("{self:?}"))
     }
 }
 
@@ -243,18 +243,20 @@ pub struct NginxMetrics {
     pub user_agents: Vec<(String, u32)>,
 }
 
-const MAX_NGINX_LOGS: usize = 100;
-
 #[get("/api/nginx")]
 pub async fn nginx_status() -> Result<NginxMetrics> {
     let env_variables = read_file(".env")?;
 
     let nginx_log_path = env_variables["NGINX_LOG_PATH"].clone();
+    let nginx_max_logs = env_variables["NGINX_MAX_LOGS"]
+        .clone()
+        .parse()
+        .unwrap_or(100);
 
     let logs = fs::read_to_string(nginx_log_path)?;
     let last_logs = logs
         .lines()
-        .take(MAX_NGINX_LOGS)
+        .take(nginx_max_logs)
         .map(|line| serde_json::from_str::<NginxLogLine>(line).unwrap())
         .collect();
 
