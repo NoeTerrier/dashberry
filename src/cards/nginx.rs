@@ -109,9 +109,15 @@ fn method_to_class(method: &Method) -> String {
 #[component]
 pub fn CodePill(code: u16) -> Element {
     let code_class = code_to_class(code);
+    let title = if let Ok(code) = StatusCode::from_u16(code) {
+        code.canonical_reason().unwrap_or_default()
+    } else {
+        ""
+    };
     rsx! {
         div {
             class: format!("pill {code_class}"),
+            title: title,
             {code.to_string()}
         }
     }

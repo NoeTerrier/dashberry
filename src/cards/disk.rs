@@ -41,7 +41,7 @@ pub fn DisksCard() -> Element {
                                 Progress { aria_label: "Disk usage", value: used_go, max: total_go, style: "margin-top: 0.5em; margin-bottom: 0.5em;" }
                                 div {
                                     class: "disk-main-info",
-                                    span { class: "note", "{used_go:.2} / {total_go:.2} Go ({percent:.2}%" }
+                                    span { class: "note", "{used_go:.2} / {total_go:.2} Go ({percent:.2}%)" }
                                     span { class: "note", "{disk.file_system}" }
                                 }
                             }
