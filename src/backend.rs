@@ -23,14 +23,13 @@ pub struct System {
 
 #[get("/api/system_info")]
 pub async fn system_info() -> Result<System> {
-    use crate::dioxus_core::anyhow;
     Ok(System {
-        hostname: sysinfo::System::host_name().ok_or(anyhow!("No hostname"))?,
-        product_name: sysinfo::Product::name().ok_or(anyhow!("No product name"))?,
-        os: sysinfo::System::long_os_version().ok_or(anyhow!("No OS version"))?,
-        kernel: sysinfo::System::kernel_long_version(),
-        uptime: sysinfo::System::uptime(),
-        cpu_cores: sysinfo::System::physical_core_count().ok_or(anyhow!("No cpu cores"))?,
+        hostname: sysinfo::System::host_name()?,
+        product_name: sysinfo::Product::name()?,
+        os: sysinfo::System::long_os_version()?,
+        kernel: sysinfo::System::kernel_long_version()?,
+        uptime: sysinfo::System::uptime()?,
+        cpu_cores: sysinfo::System::physical_core_count()?,
     })
 }
 
@@ -40,7 +39,7 @@ pub async fn system_info() -> Result<System> {
 
 #[get("/api/temperature_info")]
 pub async fn temperature_info() -> Result<f32> {
-    let components = sysinfo::Components::new_with_refreshed_list();
+    let components = sysinfo::Components::new_with_refreshed_list()?;
 
     let temperature = components
         .iter()
@@ -65,7 +64,7 @@ pub struct Memory {
 
 #[get("/api/memory_info")]
 pub async fn memory_info() -> Result<Memory> {
-    let mut system = sysinfo::System::new();
+    let mut system = sysinfo::System::new()?;
     system.refresh_memory_specifics(sysinfo::MemoryRefreshKind::nothing().with_ram().with_swap());
 
     Ok(Memory {
@@ -94,12 +93,11 @@ pub type Disks = Vec<Disk>;
 
 #[get("/api/disk_info")]
 pub async fn disks_info() -> Result<Disks> {
-    let mut disks = sysinfo::Disks::new();
+    let mut disks = sysinfo::Disks::new()?;
 
     disks.refresh(false);
 
     Ok(disks
-        .list()
         .iter()
         .map(|disk| Disk {
             kind: disk.kind().to_string(),
