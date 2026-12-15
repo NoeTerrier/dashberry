@@ -1,5 +1,9 @@
+use std::str::FromStr;
+
+use colorhash::ColorHash;
 use dioxus::prelude::*;
 use dioxus_icons::lucide::{AppWindow, Hash, House, Logs, Signpost};
+use reqwest::Method;
 
 use crate::{
     backend::nginx_status,
@@ -60,7 +64,8 @@ pub fn NginxCodeCard() -> Element {
                 match &*nginx_logs.read_unchecked() {
                     Some(logs) => {
                         rsx! {
-                            div {
+                            ScrollArea {
+                                height: "20em",
                                 for log in &logs.status_codes {
                                     div {
                                         class: "row",
@@ -90,6 +95,17 @@ fn code_to_class(code: u16) -> String {
     .to_string()
 }
 
+fn method_to_class(method: &Method) -> String {
+    match *method {
+        Method::GET => "get",
+        Method::POST | Method::PUT => "post",
+        Method::PATCH => "modify",
+        Method::DELETE => "delete",
+        _ => "",
+    }
+    .to_string()
+}
+
 #[component]
 pub fn CodePill(code: u16) -> Element {
     let code_class = code_to_class(code);
@@ -97,6 +113,17 @@ pub fn CodePill(code: u16) -> Element {
         div {
             class: format!("pill {code_class}"),
             {code.to_string()}
+        }
+    }
+}
+
+#[component]
+pub fn MethodPill(method: Method) -> Element {
+    let method_class = method_to_class(&method);
+    rsx! {
+        div {
+            class: format!("pill {method_class}"),
+            {method.to_string()}
         }
     }
 }
@@ -119,7 +146,8 @@ pub fn NginxUserAgentsCard() -> Element {
                 match &*nginx_logs.read_unchecked() {
                     Some(logs) => {
                         rsx! {
-                            div {
+                            ScrollArea {
+                                height: "20em",
                                 for log in &logs.user_agents {
                                     Row { label: &log.0, value: &log.1, info_type: InfoType::Accent }
                                 }
@@ -170,6 +198,8 @@ pub fn NginxLogsCard() -> Element {
 
     let mut search_field = use_signal(String::new);
 
+    let color_hash = ColorHash::new().lightness(50.0);
+
     use_future(move || async move {
         nginx_logs.set(Some(nginx_status().await.unwrap()));
     });
@@ -194,11 +224,21 @@ pub fn NginxLogsCard() -> Element {
                     Some(logs) => {
                         rsx! {
                             ScrollArea {
-                                height: "20em",
+                                height: "50em",
                                 for log in logs.logs.iter().filter(|log| log.to_string().contains(&*search_field.read())) {
-                                    div {
-                                        class: "nginx-log-line",
-                                        span { "{log.timestamp}"} CodePill { code: log.status_code } span {"{log.http_method} {log.host} {log.http_path} {log.user_agent}" }
+                                    {
+                                        let client_color = color_hash.hex(&log.client_ip);
+                                        let timestamp = log.timestamp.replace("T", " ").replace("+00:00", "");
+                                        rsx! {
+                                            div {
+                                                class: "nginx-log-line",
+                                                span { "[{timestamp}]" }
+                                                CodePill { code: log.status_code }
+                                                span { style:"color:{client_color};", "{log.client_ip}" }
+                                                MethodPill { method: Method::from_str(&log.http_method).unwrap() }
+                                                span { "{log.host} {log.http_path}" }
+                                            }
+                                        }
                                     }
                                 }
                             }

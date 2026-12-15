@@ -430,8 +430,32 @@ body {
     gap: 0.5em;
     align-items: center;
     white-space: nowrap;
-    margin-bottom: 0.1em;
+    margin-bottom: 0.2em;
 }
+
+/* -------------------------------------------------------------------------- */
+/*                                   METHOD                                   */
+/* -------------------------------------------------------------------------- */
+
+
+.get {
+    background-color: var(--ok-color);
+    color: var(--primary-color);
+}
+
+.post {
+    background-color: var(--warning-color);
+    color: var(--primary-color);
+}
+
+.modify {
+    background-color: var(--accent-color);
+}
+
+.delete {
+    background-color: var(--error-color);
+}
+
 
 /* -------------------------------------------------------------------------- */
 /*                                 STATUS CODE                                */
