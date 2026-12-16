@@ -254,6 +254,7 @@ pub async fn nginx_status() -> Result<NginxMetrics> {
     let logs = fs::read_to_string(nginx_log_path)?;
     let last_logs = logs
         .lines()
+        .rev()
         .take(nginx_max_logs)
         .map(|line| serde_json::from_str::<NginxLogLine>(line).unwrap())
         .collect();
